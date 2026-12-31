@@ -798,25 +798,21 @@
     }
 
     .timeline::before {
-      content: '';
-      position: absolute;
-      left: 108px;
-      top: 10px;
-      bottom: 10px;
-      width: 1px;
-      background: rgba(52, 74, 98, 0.25);
+      display: none;
     }
 
     .tl-row {
+      position: relative;
       display: grid;
       grid-template-columns: 94px 28px 1fr;
-      align-items: start;
+      align-items: stretch;
       text-align: left;
-      margin-bottom: 28px;
+      padding-bottom: 28px;
+      margin-bottom: 0;
     }
 
     .tl-row:last-child {
-      margin-bottom: 0;
+      padding-bottom: 0;
     }
 
     .tl-time-col {
@@ -899,12 +895,27 @@
     }
 
     .tl-dot-wrap {
+      position: relative;
       display: flex;
       justify-content: center;
       padding-top: 7px;
     }
 
+    .tl-row:not(:last-child) .tl-dot-wrap::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      bottom: -38px;
+      width: 1px;
+      background: rgba(52, 74, 98, 0.25);
+      z-index: 0;
+    }
+
     .tl-dot {
+      position: relative;
+      z-index: 1;
       width: 7px;
       height: 7px;
       border-radius: 50%;
@@ -1347,7 +1358,7 @@
     }
 
     /* Timeline on Deep Dusty Blue band */
-    .band-blue .timeline::before {
+    .band-blue .tl-row:not(:last-child) .tl-dot-wrap::after {
       background: rgba(250, 247, 244, 0.28);
     }
 
@@ -1740,7 +1751,7 @@
     <button id="volUpBtn" class="vol-btn" type="button" aria-label="Raise volume" title="Raise volume">+</button>
   </div>
 
-  <!-- Subtle Idle Scroll-Down Cue (appears after 3s on main page if guest hasn't scrolled) -->
+  <!-- Subtle Idle Scroll-Down Cue (appears after 5s on main page if guest hasn't scrolled) -->
   <button id="scrollHint" class="scroll-hint" type="button" aria-label="Scroll down to view wedding details">
     <span>Scroll Down</span>
     <svg class="scroll-hint-chevrons" width="13" height="15" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2481,7 +2492,7 @@
           if (!scrollHintDismissed && window.scrollY < 30) {
             scrollHint.classList.add("visible");
           }
-        }, 3000);
+        }, 5000);
       }
 
       if (scrollHint) {
