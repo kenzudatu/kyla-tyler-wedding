@@ -2012,7 +2012,7 @@
         }
       });
 
-      // Luminous Gold 4-Point Sparkles & Floating Shimmer Motes on Hero Card
+      // Soft Feathered White Light Sparkles & Ethereal Shimmer on Hero Card
       (function initHeroSparkles() {
         const canvas = document.getElementById("heroSparkles");
         if (!canvas || !canvas.getContext) return;
@@ -2030,81 +2030,117 @@
         }
 
         const particles = [];
-        const STAR_COUNT = 16;
-        const MOTE_COUNT = 22;
+        const GLINT_COUNT = 22;
+        const MOTE_COUNT = 28;
 
-        function makeParticle(isStar) {
+        function isOnLaceBorder(x, y) {
+          const dx = (x - 0.5) / 0.34;
+          const dy = (y - 0.5) / 0.38;
+          return (dx * dx + dy * dy) >= 1.04;
+        }
+
+        function randomLacePoint() {
+          for (let tries = 0; tries < 40; tries++) {
+            const x = 0.02 + Math.random() * 0.96;
+            const y = 0.02 + Math.random() * 0.96;
+            if (isOnLaceBorder(x, y)) return { x, y };
+          }
+          return { x: 0.08, y: Math.random() };
+        }
+
+        function makeParticle(isGlint) {
+          const pt = randomLacePoint();
           return {
-            isStar,
-            x: Math.random(),
-            y: Math.random(),
-            size: isStar ? (7 + Math.random() * 11) : (1.8 + Math.random() * 2.8),
+            isGlint,
+            x: pt.x,
+            y: pt.y,
+            size: isGlint ? (9 + Math.random() * 14) : (2.5 + Math.random() * 4.5),
             phase: Math.random() * Math.PI * 2,
-            speed: isStar ? (1.3 + Math.random() * 1.4) : (0.9 + Math.random() * 1.2),
-            vy: -(0.008 + Math.random() * 0.016),
+            speed: isGlint ? (1.1 + Math.random() * 1.5) : (0.8 + Math.random() * 1.2),
+            vy: (Math.random() - 0.5) * 0.008,
             vx: (Math.random() - 0.5) * 0.006,
-            rot: Math.random() * Math.PI
+            rot: (Math.random() - 0.5) * 0.45
           };
         }
 
         const burstParticles = [];
-        for (let i = 0; i < STAR_COUNT; i++) particles.push(makeParticle(true));
+        for (let i = 0; i < GLINT_COUNT; i++) particles.push(makeParticle(true));
         for (let i = 0; i < MOTE_COUNT; i++) particles.push(makeParticle(false));
 
         triggerEntranceSparkles = function () {
           resize();
           burstParticles.length = 0;
-          for (let i = 0; i < 34; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const spd = 0.04 + Math.random() * 0.14;
+          for (let i = 0; i < 40; i++) {
+            const pt = randomLacePoint();
             burstParticles.push({
-              isStar: i < 20,
-              x: 0.15 + Math.random() * 0.70,
-              y: 0.15 + Math.random() * 0.70,
-              vx: Math.cos(angle) * spd * 0.45,
-              vy: Math.sin(angle) * spd * 0.35 - 0.04,
-              size: i < 20 ? (10 + Math.random() * 14) : (2.5 + Math.random() * 3.5),
+              isGlint: i < 24,
+              x: pt.x,
+              y: pt.y,
+              vx: (Math.random() - 0.5) * 0.014,
+              vy: (Math.random() - 0.5) * 0.014,
+              size: i < 24 ? (12 + Math.random() * 16) : (3.5 + Math.random() * 5),
               life: 0,
-              maxLife: 1.8 + Math.random() * 1.4,
-              rot: Math.random() * Math.PI
+              maxLife: 2.0 + Math.random() * 1.5,
+              rot: (Math.random() - 0.5) * 0.4
             });
           }
         };
 
-        function drawFourPointStar(x, y, r, alpha, rot) {
+        // Pure white, heavily feathered light bloom (zero hard star polygon edges)
+        function drawFeatheredWhiteGlint(x, y, r, alpha, rot) {
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(rot);
 
-          // Warm antique-gold outer halo visible on ivory
-          const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.55);
-          glow.addColorStop(0, "rgba(197, 152, 62, " + (alpha * 0.55) + ")");
-          glow.addColorStop(0.55, "rgba(214, 177, 98, " + (alpha * 0.22) + ")");
-          glow.addColorStop(1, "rgba(214, 177, 98, 0)");
-          ctx.fillStyle = glow;
+          // Soft atmospheric white bokeh halo
+          const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.65);
+          halo.addColorStop(0, "rgba(255, 255, 255, " + (alpha * 0.95) + ")");
+          halo.addColorStop(0.32, "rgba(255, 255, 255, " + (alpha * 0.55) + ")");
+          halo.addColorStop(0.68, "rgba(255, 253, 248, " + (alpha * 0.18) + ")");
+          halo.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
+          ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2);
           ctx.fill();
 
-          // Crisp 4-point diamond star in rich antique gold
-          const inner = r * 0.22;
+          // Whisper-soft feathered horizontal light wisp
+          ctx.save();
+          ctx.scale(1.45, 0.22);
+          const hWisp = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+          hWisp.addColorStop(0, "rgba(255, 255, 255, " + (alpha * 0.85) + ")");
+          hWisp.addColorStop(0.45, "rgba(255, 255, 255, " + (alpha * 0.28) + ")");
+          hWisp.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = hWisp;
           ctx.beginPath();
-          ctx.moveTo(0, -r);
-          ctx.quadraticCurveTo(inner * 0.5, -inner * 0.5, r, 0);
-          ctx.quadraticCurveTo(inner * 0.5, inner * 0.5, 0, r);
-          ctx.quadraticCurveTo(-inner * 0.5, inner * 0.5, -r, 0);
-          ctx.quadraticCurveTo(-inner * 0.5, -inner * 0.5, 0, -r);
-          ctx.closePath();
-          ctx.fillStyle = "rgba(186, 138, 46, " + (alpha * 0.92) + ")";
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
-          // Bright pearl-white specular glint at the center
+          // Whisper-soft feathered vertical light wisp
+          ctx.save();
+          ctx.scale(0.22, 1.45);
+          const vWisp = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+          vWisp.addColorStop(0, "rgba(255, 255, 255, " + (alpha * 0.85) + ")");
+          vWisp.addColorStop(0.45, "rgba(255, 255, 255, " + (alpha * 0.28) + ")");
+          vWisp.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = vWisp;
           ctx.beginPath();
-          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 253, 245, " + alpha + ")";
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
           ctx.restore();
+        }
+
+        function drawFeatheredMote(x, y, r, alpha) {
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+          g.addColorStop(0, "rgba(255, 255, 255, " + (alpha * 0.92) + ")");
+          g.addColorStop(0.42, "rgba(255, 255, 255, " + (alpha * 0.4) + ")");
+          g.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         let lastTime = performance.now();
@@ -2112,34 +2148,36 @@
           const dt = Math.min(0.05, (now - lastTime) / 1000);
           lastTime = now;
           ctx.clearRect(0, 0, w, h);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, w, h);
+          ctx.ellipse(w * 0.5, h * 0.5, w * 0.33, h * 0.37, 0, 0, Math.PI * 2);
+          ctx.clip("evenodd");
+          ctx.globalCompositeOperation = "screen";
 
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
             p.phase += dt * p.speed;
             p.y += p.vy * dt;
             p.x += p.vx * dt;
-            if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
-            if (p.x < -0.05) p.x = 1.05;
-            if (p.x > 1.05) p.x = -0.05;
+            if (p.y < 0.01 || p.y > 0.99 || p.x < 0.01 || p.x > 0.99 || !isOnLaceBorder(p.x, p.y)) {
+              const pt = randomLacePoint();
+              p.x = pt.x;
+              p.y = pt.y;
+            }
 
             const pulse = 0.5 + 0.5 * Math.sin(p.phase);
-            const alpha = p.isStar ? (0.15 + 0.85 * Math.pow(pulse, 1.6)) : (0.2 + 0.65 * pulse);
+            const alpha = p.isGlint ? (0.1 + 0.9 * Math.pow(pulse, 1.8)) : (0.15 + 0.75 * pulse);
             const px = p.x * w;
             const py = p.y * h;
 
-            if (p.isStar) {
-              drawFourPointStar(px, py, p.size * (0.65 + 0.45 * pulse), alpha, p.rot + p.phase * 0.12);
+            if (p.isGlint) {
+              drawFeatheredWhiteGlint(px, py, p.size * (0.7 + 0.4 * pulse), alpha, p.rot);
             } else {
-              const g = ctx.createRadialGradient(px, py, 0, px, py, p.size * 2.2);
-              g.addColorStop(0, "rgba(190, 144, 52, " + (alpha * 0.9) + ")");
-              g.addColorStop(0.5, "rgba(218, 182, 102, " + (alpha * 0.4) + ")");
-              g.addColorStop(1, "rgba(218, 182, 102, 0)");
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(px, py, p.size * 2.2, 0, Math.PI * 2);
-              ctx.fill();
+              drawFeatheredMote(px, py, p.size, alpha);
             }
           }
+
           for (let i = burstParticles.length - 1; i >= 0; i--) {
             const b = burstParticles[i];
             b.life += dt;
@@ -2150,22 +2188,18 @@
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             const t = b.life / b.maxLife;
-            const fade = t < 0.2 ? (t / 0.2) : (1 - (t - 0.2) / 0.8);
+            const fade = t < 0.22 ? (t / 0.22) : (1 - (t - 0.22) / 0.78);
             const px = b.x * w;
             const py = b.y * h;
-            if (b.isStar) {
-              drawFourPointStar(px, py, b.size * (0.7 + 0.5 * fade), fade, b.rot + b.life * 0.6);
+            if (b.isGlint) {
+              drawFeatheredWhiteGlint(px, py, b.size * (0.75 + 0.4 * fade), fade, b.rot);
             } else {
-              const g = ctx.createRadialGradient(px, py, 0, px, py, b.size * 2.5);
-              g.addColorStop(0, "rgba(190, 144, 52, " + fade + ")");
-              g.addColorStop(0.5, "rgba(224, 190, 112, " + (fade * 0.5) + ")");
-              g.addColorStop(1, "rgba(224, 190, 112, 0)");
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(px, py, b.size * 2.5, 0, Math.PI * 2);
-              ctx.fill();
+              drawFeatheredMote(px, py, b.size, fade);
             }
           }
+
+          ctx.restore();
+          ctx.globalCompositeOperation = "source-over";
           rafId = requestAnimationFrame(frame);
         }
 
