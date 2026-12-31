@@ -2333,14 +2333,13 @@
 
       // Opening Video Player (uses local opening.mp4 when hosted, or any .mp4 loaded via "Load Opening Video")
       const openingVideo = document.getElementById("openingVideo");
-      // The opening film carries the first seconds of the song as its own audio
-      // track: iPhones cut a separate music player while a video plays, so the
-      // music starts inside the film itself, and the music player takes over at
-      // the film's exact position when the cover reveals.
+      // The opening film is always muted. ALL sound comes from the music
+      // player, which starts inside the guest's tap and plays straight
+      // through the film and the reveal — one sound source, no handoffs.
       if (openingVideo) {
-        openingVideo.muted = false;
-        openingVideo.volume = 1;
-        openingVideo.removeAttribute("muted");
+        openingVideo.muted = true;
+        openingVideo.volume = 0;
+        openingVideo.setAttribute("muted", "");
         openingVideo.playsInline = true;
       }
       let musicHandedOff = false;
@@ -2362,13 +2361,11 @@
         } catch (e) {}
       }
       function handoffMusic() {
+        // The music player already started at the tap; this is only a
+        // guarantee that it is running once the invitation is revealed.
         if (musicHandedOff) return;
         musicHandedOff = true;
-        let pos = 0;
-        try { if (hasOpeningVideo && openingVideo.currentTime) pos = openingVideo.currentTime; } catch (e) {}
-        if (pos > 0.25 && bgMusic) { try { bgMusic.currentTime = pos; } catch (e) {} }
         startMusic();
-        // If the browser still held the start back, try once more shortly.
         setTimeout(() => { if (musicWanted && bgMusic && bgMusic.paused && !bgMusic.ended) startMusic(); }, 400);
       }
       // Safety net: any later tap revives the music if it should be playing.
@@ -2461,19 +2458,22 @@
         }
       }, { passive: true });
 
-      // Prime the film (with its music track) the instant the seal is pressed
+      // The tap starts the music immediately (inside the gesture, so iPhones
+      // allow it) and keeps the film muted.
       coverStage.addEventListener("pointerdown", () => {
-        if (openingVideo) { openingVideo.muted = false; openingVideo.volume = 1; }
+        if (openingVideo) { openingVideo.muted = true; openingVideo.volume = 0; }
         unlockMusic();
+        startMusic();
       });
 
       coverStage.addEventListener("click", () => {
         if (coverOpening) return;
         coverOpening = true;
         unlockMusic();
+        startMusic();
         if (hasOpeningVideo && openingVideo.getAttribute("src")) {
-          openingVideo.muted = false;
-          openingVideo.volume = 1;
+          openingVideo.muted = true;
+          openingVideo.volume = 0;
           try { openingVideo.currentTime = 0; } catch (e) {}
           document.body.classList.add("video-reveal");
           coverGate.classList.add("playing-video");
