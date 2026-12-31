@@ -87,7 +87,7 @@
       inset: 0;
       z-index: 90;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       background: radial-gradient(circle at top, #F1ECE6 0%, #E2DBD2 100%);
       touch-action: pan-y;
@@ -112,7 +112,8 @@
       position: relative;
       width: 100%;
       max-width: var(--card-max-w);
-      height: 100%;
+      aspect-ratio: 720 / 1280;
+      max-height: 100%;
       box-shadow: 0 24px 70px rgba(26, 38, 52, 0.18);
       overflow: hidden;
       cursor: pointer;
@@ -129,7 +130,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: top center;
+      object-position: center;
       z-index: 3;
       opacity: 1;
       transition: opacity 0.16s ease;
@@ -150,7 +151,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: top center;
+      object-position: center;
       z-index: 2;
       opacity: 1;
       background: transparent;
@@ -159,7 +160,10 @@
 
     .cover-hint {
       position: absolute;
-      bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 10%;
+      white-space: nowrap;
       z-index: 5;
       background: rgba(250, 247, 244, 0.94);
       backdrop-filter: blur(6px);
@@ -421,8 +425,8 @@
     .hero-medallion {
       position: relative;
       width: 100%;
-      aspect-ratio: 720 / 1260;
-      max-height: 100svh;
+      aspect-ratio: 720 / 1280;
+      max-height: 100dvh;
       padding: 72px 54px 66px;
       background-color: var(--ivory);
       background-image: var(--lace-frame-url);
@@ -1538,7 +1542,7 @@
       <div class="script-title" style="font-size: 42px; margin-bottom: 2px;">Rose Hill Estate</div>
       <div class="eyebrow" style="margin-bottom: 16px;">Nashville, North Carolina</div>
       <p class="editorial-copy">
-        Nestled in the quiet countryside of Nash County, Rose Hill Estate will host both our ceremony and evening reception. We recommend arriving twenty minutes early to settle in before the processional begins.
+        Nestled in the quiet countryside of Nash County, Rose Hill Estate will host both our ceremony and evening reception. We recommend arriving thirty minutes early to settle in before the processional begins.
       </p>
       <div class="location-oval">
         <div class="location-oval-inner">
@@ -1703,7 +1707,7 @@
       <div class="eyebrow" style="margin-bottom: 10px;">Getting There</div>
       <h2 class="section-title">Parking &amp; Arrival</h2>
       <p class="editorial-copy" style="margin-top: 10px;">
-        Complimentary on-site parking is available at Rose Hill Estate for all guests. Please plan to arrive a few minutes early so you can park and stroll to the lakeside gazebo before the 4:30 PM ceremony.
+        Complimentary on-site parking is available at Rose Hill Estate for all guests. Please plan to arrive 30 minutes early so you can park and stroll to the lakeside gazebo before the 4:30 PM ceremony.
       </p>
       <a class="pill-btn" href="https://maps.google.com/?q=3815+Rose+Hill+Ln+Nashville+NC+27856" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
     </section>
