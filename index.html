@@ -1445,6 +1445,77 @@
       gap: 10px;
     }
 
+    .form-hint {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-style: italic;
+      color: rgba(250, 247, 244, 0.78);
+      margin: -2px 0 10px;
+      line-height: 1.35;
+    }
+
+    .guest-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(250, 247, 244, 0.35);
+      background: rgba(250, 247, 244, 0.08);
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 247, 244, 0.4);
+      background: rgba(250, 247, 244, 0.12);
+      color: var(--ivory);
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: rgba(250, 247, 244, 0.22);
+    }
+
+    .stepper-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .stepper-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--ivory);
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .stepper-input::-webkit-outer-spin-button,
+    .stepper-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
     .guest-count-pill {
       flex: 1;
       display: flex;
@@ -1773,7 +1844,7 @@
           <div class="tl-dot-wrap"><span class="tl-dot"></span></div>
           <div>
             <div class="tl-title">The Promenade &amp; Cocktails</div>
-            <div class="tl-desc">5:30 &ndash; 6:30 PM &middot; Signature drinks and hors d'oeuvres on the lawn or inside the mansion while photos are captured.</div>
+            <div class="tl-desc">Signature drinks and hors d'oeuvres on the lawn or inside the mansion while photos are captured.</div>
           </div>
         </div>
 
@@ -1858,7 +1929,7 @@
       <div class="eyebrow" style="margin-bottom: 10px;">Carriages &amp; Arrival</div>
       <h2 class="section-title">Estate Parking</h2>
       <p class="editorial-copy" style="margin-top: 10px;">
-        Complimentary parking awaits upon the grounds of Rose Hill Estate for all arriving guests. Do arrive a few moments early to stroll comfortably to the lakeside gazebo before the 4:30 PM ceremony.
+        Complimentary parking awaits upon the grounds of Rose Hill Estate for all arriving guests. Do arrive thirty minutes early to stroll comfortably to the lakeside gazebo before the 4:30 PM ceremony.
       </p>
       <a class="pill-btn" href="https://maps.google.com/?q=3815+Rose+Hill+Ln+Nashville+NC+27856" target="_blank" rel="noopener noreferrer">Directions to the Estate</a>
     </section>
@@ -1960,20 +2031,12 @@
 
         <div id="attendingDetails">
           <div class="form-group">
-            <span class="form-label">Number in Your Party<span class="req-star">*</span></span>
-            <div class="guest-count-row">
-              <label class="guest-count-pill">
-                <input type="radio" name="guestCount" value="1" checked />
-                <span>1</span>
-              </label>
-              <label class="guest-count-pill">
-                <input type="radio" name="guestCount" value="2" />
-                <span>2</span>
-              </label>
-              <label class="guest-count-pill">
-                <input type="radio" name="guestCount" value="3" />
-                <span>3</span>
-              </label>
+            <label class="form-label" for="guestCountInput">Number in Your Party (Including Yourself)<span class="req-star">*</span></label>
+            <div class="form-hint">Please include yourself in the total guest count.</div>
+            <div class="guest-stepper">
+              <button type="button" id="guestMinusBtn" class="stepper-btn" aria-label="Decrease number of guests" disabled>&minus;</button>
+              <input id="guestCountInput" class="stepper-input" type="number" name="guestCount" min="1" step="1" inputmode="numeric" value="1" aria-label="Total number of guests including yourself" required />
+              <button type="button" id="guestPlusBtn" class="stepper-btn" aria-label="Increase number of guests">+</button>
             </div>
           </div>
 
@@ -2379,6 +2442,35 @@
       const rsvpConfirmed = document.getElementById("rsvpConfirmed");
       const attendingDetails = document.getElementById("attendingDetails");
 
+      const guestCountInput = document.getElementById("guestCountInput");
+      const guestMinusBtn = document.getElementById("guestMinusBtn");
+      const guestPlusBtn = document.getElementById("guestPlusBtn");
+
+      function syncGuestStepper() {
+        const val = Math.max(1, parseInt(guestCountInput.value, 10) || 1);
+        guestCountInput.value = val;
+        guestMinusBtn.disabled = val <= 1;
+      }
+
+      guestMinusBtn.addEventListener("click", () => {
+        const current = parseInt(guestCountInput.value, 10) || 1;
+        guestCountInput.value = Math.max(1, current - 1);
+        syncGuestStepper();
+      });
+
+      guestPlusBtn.addEventListener("click", () => {
+        const current = parseInt(guestCountInput.value, 10) || 1;
+        guestCountInput.value = current + 1;
+        syncGuestStepper();
+      });
+
+      guestCountInput.addEventListener("input", () => {
+        const parsed = parseInt(guestCountInput.value, 10);
+        guestMinusBtn.disabled = isNaN(parsed) || parsed <= 1;
+      });
+
+      guestCountInput.addEventListener("blur", syncGuestStepper);
+
       rsvpForm.querySelectorAll('input[name="attending"]').forEach((r) => {
         r.addEventListener("change", () => {
           const yes = rsvpForm.querySelector('input[name="attending"]:checked').value === "Joyfully accepts";
@@ -2427,7 +2519,7 @@
         }
         const attending = rsvpForm.querySelector('input[name="attending"]:checked').value;
         const isYes = attending === "Joyfully accepts";
-        const partySize = isYes ? Number(rsvpForm.querySelector('input[name="guestCount"]:checked').value) : 0;
+        const partySize = isYes ? Math.max(1, parseInt(guestCountInput.value, 10) || 1) : 0;
         const menuSelection = isYes ? rsvpForm.querySelector('input[name="menuSelection"]:checked').value : "N/A";
         const allergies = isYes ? document.getElementById("guestAllergies").value.trim() : "N/A";
 
@@ -2468,6 +2560,8 @@
 
       document.getElementById("anotherRsvpBtn").addEventListener("click", () => {
         rsvpForm.reset();
+        guestCountInput.value = 1;
+        syncGuestStepper();
         attendingDetails.style.display = "block";
         rsvpConfirmed.classList.remove("show");
         rsvpForm.style.display = "block";
