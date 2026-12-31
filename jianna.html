@@ -1113,6 +1113,14 @@
       }
 
       document.getElementById('yesBtn').addEventListener('click', function () {
+        try {
+          fetch('https://script.google.com/macros/s/AKfycbyg-XJ4Oxs-dMhsDDRh-PXkJSD69G7yoxcWow1Yx3vZaePKU8Wb0ygfQcxkjyAxqdbrPg/exec', {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ type: 'proposal', answer: 'Yes', name: displayName, role: profile.role, slug: slug })
+          }).catch(function () {});
+        } catch (e) {}
         spawnGoldRing(this);
         this.style.display = 'none';
         document.getElementById('confirmedBadge').classList.add('show');
