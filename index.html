@@ -2311,6 +2311,13 @@
             if (musicWanted && bgMusic.paused && !bgMusic.ended) startMusic();
           }, 350);
         });
+        // Belt-and-braces loop: if the track ever reaches the end without the
+        // browser looping it, restart it from the top.
+        bgMusic.addEventListener("ended", () => {
+          if (!musicWanted) return;
+          try { bgMusic.currentTime = 0; } catch (e) {}
+          startMusic();
+        });
       }
 
       // Opening Video Player (uses local opening.mp4 when hosted, or any .mp4 loaded via "Load Opening Video")
