@@ -2335,7 +2335,7 @@
 
       // On hosted http(s), point directly to ./opening.mp4 without waiting for iOS-blocked `canplay`
       if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-        openingVideo.src = "./opening-v2.mp4";
+        openingVideo.src = "./opening-v3.mp4";
         hasOpeningVideo = true;
         openingVideo.addEventListener("error", () => {
           hasOpeningVideo = false;
