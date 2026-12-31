@@ -484,6 +484,116 @@
       text-transform: uppercase;
       color: rgba(250, 247, 244, 0.65);
     }
+  
+    /* Upgraded Seal-Break + Staggered Editorial Reveal + Shimmer Badge Animations */
+    .seal-stage {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+    .seal-stage.breaking .wax-btn {
+      animation: none;
+      transform: scale(1.16);
+      box-shadow: 0 0 0 28px rgba(197, 160, 89, 0), 0 18px 46px rgba(197, 160, 89, 0.45);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease, opacity 0.42s ease;
+      opacity: 0;
+    }
+    .seal-stage.breaking .tap-label {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .seal-stage.opened {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Staggered arch reveal choreography */
+    .arch-wrap {
+      opacity: 0;
+      transform: translateY(22px) scale(0.975);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    .reveal-stage.visible .arch-wrap {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .reveal-stage .crest,
+    .reveal-stage .dear-line,
+    .reveal-stage .role-eyebrow,
+    .reveal-stage .question-title,
+    .reveal-stage .gold-divider,
+    .reveal-stage .personal-note,
+    .reveal-stage .signature,
+    .reveal-stage .date-strip,
+    .reveal-stage .cta-wrap {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-stage.visible .crest          { opacity: 1; transform: translateY(0); transition-delay: 0.18s; }
+    .reveal-stage.visible .dear-line      { opacity: 1; transform: translateY(0); transition-delay: 0.30s; }
+    .reveal-stage.visible .role-eyebrow   { opacity: 1; transform: translateY(0); transition-delay: 0.36s; }
+    .reveal-stage.visible .question-title { opacity: 1; transform: translateY(0); transition-delay: 0.46s; }
+    .reveal-stage.visible .gold-divider   { opacity: 1; transform: translateY(0); transition-delay: 0.56s; }
+    .reveal-stage.visible .personal-note  { opacity: 1; transform: translateY(0); transition-delay: 0.66s; }
+    .reveal-stage.visible .signature      { opacity: 1; transform: translateY(0); transition-delay: 0.76s; }
+    .reveal-stage.visible .date-strip     { opacity: 1; transform: translateY(0); transition-delay: 0.86s; }
+    .reveal-stage.visible .cta-wrap       { opacity: 1; transform: translateY(0); transition-delay: 0.96s; }
+
+    /* Metallic gold sheen sweep across confirmed badge */
+    .confirmed-badge {
+      position: relative;
+      overflow: hidden;
+    }
+    .confirmed-badge.show {
+      animation: badgeSpring 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .confirmed-badge.show::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.68) 48%, rgba(223, 196, 140, 0.35) 54%, transparent 75%);
+      transform: translateX(-130%);
+      animation: goldSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+      pointer-events: none;
+    }
+    @keyframes badgeSpring {
+      0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+      65% { opacity: 1; transform: scale(1.025) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes goldSheen {
+      0% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+    .invite-cta.show {
+      animation: ctaFloatIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+    @keyframes ctaFloatIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Expanding gold halo ring on Yes tap */
+    .yes-ring {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      pointer-events: none;
+      z-index: 65;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0.9;
+      animation: ringExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(11); opacity: 0; }
+    }
+
   </style>
 </head>
 <body>
@@ -676,8 +786,13 @@
       document.getElementById('confirmedSub').textContent = profile.confirmedSub;
 
       function openEnvelope() {
-        document.getElementById('sealStage').classList.add('opened');
-        document.getElementById('revealStage').classList.add('visible');
+        const seal = document.getElementById('sealStage');
+        if (seal.classList.contains('breaking') || seal.classList.contains('opened')) return;
+        seal.classList.add('breaking');
+        setTimeout(function () {
+          seal.classList.add('opened');
+          document.getElementById('revealStage').classList.add('visible');
+        }, 280);
       }
       document.getElementById('openSealBtn').addEventListener('click', openEnvelope);
       document.getElementById('openTapBtn').addEventListener('click', openEnvelope);
@@ -734,55 +849,151 @@
         } catch (e) {}
       }
 
+      function spawnGoldRing(btn) {
+        const rect = btn.getBoundingClientRect();
+        const ring = document.createElement('div');
+        ring.className = 'yes-ring';
+        ring.style.left = (rect.left + rect.width / 2) + 'px';
+        ring.style.top = (rect.top + rect.height / 2) + 'px';
+        document.body.appendChild(ring);
+        setTimeout(function () { ring.remove(); }, 900);
+      }
+
       function launchConfetti() {
         const canvas = document.getElementById('confettiCanvas');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const colors = ['#C5A059', '#DFC48C', '#FAF7F4', '#6E88A3', '#DCE6F0'];
-        const pieces = Array.from({ length: 82 }, function () {
-          return {
-            x: canvas.width * (0.18 + Math.random() * 0.64),
-            y: canvas.height * 0.58,
-            vx: (Math.random() - 0.5) * 9,
-            vy: -Math.random() * 11 - 4,
-            w: 5 + Math.random() * 6,
-            h: 3 + Math.random() * 4,
-            rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.25,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            alpha: 1
-          };
-        });
-        let frame = 0;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+
+        const goldPalette = ['#C5A059', '#DFC48C', '#EBD5A7', '#FAF7F4', '#DCE6F0', '#6E88A3'];
+        const pieces = [];
+
+        function addBurst(originX, originY, angleMin, angleMax, count, speedScale) {
+          for (let i = 0; i < count; i++) {
+            const ang = angleMin + Math.random() * (angleMax - angleMin);
+            const spd = (6 + Math.random() * 10) * speedScale;
+            const kindRand = Math.random();
+            const kind = kindRand < 0.42 ? 'petal' : (kindRand < 0.78 ? 'ribbon' : 'star');
+            pieces.push({
+              x: originX,
+              y: originY,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              drag: kind === 'petal' ? 0.968 : 0.976,
+              gravity: kind === 'petal' ? 0.11 : 0.17,
+              swayAmp: 0.4 + Math.random() * 1.1,
+              swayFreq: 0.04 + Math.random() * 0.06,
+              phase: Math.random() * Math.PI * 2,
+              size: kind === 'star' ? (4 + Math.random() * 4.5) : (6 + Math.random() * 6),
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.16,
+              flip: Math.random() * Math.PI * 2,
+              vflip: 0.08 + Math.random() * 0.14,
+              color: kind === 'petal'
+                ? (Math.random() < 0.65 ? '#FAF7F4' : '#F2E6D0')
+                : goldPalette[Math.floor(Math.random() * goldPalette.length)],
+              kind: kind,
+              alpha: 1,
+              life: 0,
+              maxLife: 135 + Math.floor(Math.random() * 55)
+            });
+          }
+        }
+
+        // Wave 1: Dual champagne cannons from bottom-left and bottom-right
+        addBurst(W * 0.12, H * 0.82, -Math.PI * 0.44, -Math.PI * 0.18, 42, 1.05);
+        addBurst(W * 0.88, H * 0.82, -Math.PI * 0.82, -Math.PI * 0.56, 42, 1.05);
+
+        // Wave 2: Gentle upper shower of ivory petals & gold stars
+        setTimeout(function () {
+          for (let i = 0; i < 36; i++) {
+            const isStar = Math.random() < 0.35;
+            pieces.push({
+              x: W * (0.08 + Math.random() * 0.84),
+              y: -14 - Math.random() * 40,
+              vx: (Math.random() - 0.5) * 1.4,
+              vy: 1.2 + Math.random() * 2.2,
+              drag: 0.992,
+              gravity: 0.035,
+              swayAmp: 0.7 + Math.random() * 1.2,
+              swayFreq: 0.035 + Math.random() * 0.04,
+              phase: Math.random() * Math.PI * 2,
+              size: isStar ? (3.5 + Math.random() * 4) : (6.5 + Math.random() * 5),
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.08,
+              flip: Math.random() * Math.PI * 2,
+              vflip: 0.06 + Math.random() * 0.09,
+              color: isStar ? '#DFC48C' : (Math.random() < 0.6 ? '#FAF7F4' : '#EBD5A7'),
+              kind: isStar ? 'star' : 'petal',
+              alpha: 0.96,
+              life: 0,
+              maxLife: 165 + Math.floor(Math.random() * 45)
+            });
+          }
+        }, 320);
+
+        function drawStar(c, r) {
+          c.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2;
+            const a2 = a + Math.PI / 4;
+            if (k === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            c.lineTo(Math.cos(a2) * (r * 0.32), Math.sin(a2) * (r * 0.32));
+          }
+          c.closePath();
+          c.fill();
+        }
+
         function tick() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.clearRect(0, 0, W, H);
           let alive = false;
-          pieces.forEach(function (p) {
-            p.x += p.vx;
+          for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            p.life++;
+            p.vx *= p.drag;
+            p.vy = p.vy * p.drag + p.gravity;
+            p.x += p.vx + Math.sin(p.life * p.swayFreq + p.phase) * p.swayAmp;
             p.y += p.vy;
-            p.vy += 0.26;
             p.rot += p.vrot;
-            if (frame > 55) p.alpha = Math.max(0, p.alpha - 0.02);
-            if (p.alpha > 0 && p.y < canvas.height + 20) {
+            p.flip += p.vflip;
+
+            const fadeStart = p.maxLife * 0.68;
+            if (p.life > fadeStart) {
+              p.alpha = Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart));
+            }
+            if (p.alpha > 0.01 && p.y < H + 30) {
               alive = true;
               ctx.save();
               ctx.globalAlpha = p.alpha;
               ctx.translate(p.x, p.y);
               ctx.rotate(p.rot);
+              ctx.scale(1, Math.max(0.22, Math.abs(Math.cos(p.flip))));
               ctx.fillStyle = p.color;
-              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              if (p.kind === 'petal') {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size * 0.62, p.size * 0.34, 0, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (p.kind === 'star') {
+                drawStar(ctx, p.size);
+              } else {
+                ctx.fillRect(-p.size * 0.6, -p.size * 0.24, p.size * 1.2, p.size * 0.48);
+              }
               ctx.restore();
             }
-          });
-          frame++;
-          if (alive && frame < 150) requestAnimationFrame(tick);
-          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+          if (alive) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, W, H);
         }
         requestAnimationFrame(tick);
       }
 
       document.getElementById('yesBtn').addEventListener('click', function () {
+        spawnGoldRing(this);
         this.style.display = 'none';
         document.getElementById('confirmedBadge').classList.add('show');
         document.getElementById('inviteCta').classList.add('show');
@@ -790,7 +1001,7 @@
         launchConfetti();
         setTimeout(function () {
           document.getElementById('inviteCta').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 150);
+        }, 220);
       });
     })();
   </script>
