@@ -1642,6 +1642,10 @@
     }
 
   </style>
+  <link rel="icon" type="image/png" sizes="512x512" href="./favicon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 </head>
 <body>
 
@@ -1967,7 +1971,7 @@
       <div class="eyebrow" style="margin-bottom: 10px;">Carriages &amp; Arrival</div>
       <h2 class="section-title">Estate Parking</h2>
       <p class="editorial-copy" style="margin-top: 10px;">
-        Complimentary parking awaits upon the grounds of Rose Hill Estate for all arriving guests. Do arrive a few moments early to stroll comfortably to the lakeside gazebo before the 4:30 PM ceremony.
+        Complimentary parking awaits upon the grounds of Rose Hill Estate for all arriving guests. Do arrive thirty minutes early to stroll comfortably to the lakeside gazebo before the 4:30 PM ceremony.
       </p>
       <a class="pill-btn" href="https://maps.google.com/?q=3815+Rose+Hill+Ln+Nashville+NC+27856" target="_blank" rel="noopener noreferrer">Directions to the Estate</a>
     </section>
@@ -2220,6 +2224,7 @@
       const toastEl = document.getElementById("toast");
 
       let isPlaying = false;
+      let musicWanted = false;
 
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -2245,6 +2250,7 @@
         currentVolume = Math.round(Math.min(1, Math.max(0, currentVolume + delta)) * 100) / 100;
         bgMusic.volume = currentVolume;
         if (currentVolume === 0) {
+          musicWanted = false;
           bgMusic.pause();
           isPlaying = false;
           syncAudioUI();
@@ -2252,6 +2258,7 @@
           return;
         }
         if (!isPlaying) {
+          musicWanted = true;
           const p = bgMusic.play();
           if (p && typeof p.then === "function") {
             p.then(() => { isPlaying = true; syncAudioUI(); }).catch(() => {});
@@ -2264,8 +2271,14 @@
 
       function startMusic() {
         if (!bgMusic) return;
+        musicWanted = true;
         if (currentVolume === 0) currentVolume = 0.55;
         bgMusic.volume = currentVolume;
+        if (!bgMusic.paused && !bgMusic.ended) {
+          isPlaying = true;
+          syncAudioUI();
+          return;
+        }
         const p = bgMusic.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
@@ -2280,12 +2293,24 @@
 
       function toggleMusic() {
         if (isPlaying) {
+          musicWanted = false;
           bgMusic.pause();
           isPlaying = false;
           syncAudioUI();
         } else {
           startMusic();
         }
+      }
+
+      // If the phone's audio session interrupts the music (e.g. while the opening
+      // film plays), resume it — once started, the music should run continuously.
+      if (bgMusic) {
+        bgMusic.addEventListener("pause", () => {
+          if (!musicWanted) return;
+          setTimeout(() => {
+            if (musicWanted && bgMusic.paused && !bgMusic.ended) startMusic();
+          }, 350);
+        });
       }
 
       // Opening Video Player (uses local opening.mp4 when hosted, or any .mp4 loaded via "Load Opening Video")
@@ -2303,7 +2328,7 @@
 
       // On hosted http(s), point directly to ./opening.mp4 without waiting for iOS-blocked `canplay`
       if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-        openingVideo.src = "./opening.mp4";
+        openingVideo.src = "./opening-v2.mp4";
         hasOpeningVideo = true;
         openingVideo.addEventListener("error", () => {
           hasOpeningVideo = false;
@@ -2374,6 +2399,11 @@
           finishCoverReveal();
         }
       }, { passive: true });
+
+      // Start the music the instant the seal is pressed (not after the click completes)
+      coverStage.addEventListener("pointerdown", () => {
+        startMusic();
+      });
 
       coverStage.addEventListener("click", () => {
         if (coverOpening) return;
