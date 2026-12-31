@@ -2334,6 +2334,10 @@
 
       let isPlaying = false;
       let musicWanted = false;
+      let pausedByBackground = false;
+      function isPageBackgrounded() {
+        return document.hidden || document.visibilityState === "hidden" || pausedByBackground;
+      }
 
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -2371,6 +2375,7 @@
         bgMusic.volume = currentVolume;
         if (currentVolume === 0) {
           musicWanted = false;
+          pausedByBackground = false;
           bgMusic.pause();
           isPlaying = false;
           syncAudioUI();
@@ -2378,6 +2383,7 @@
           return;
         }
         if (!isPlaying) {
+          pausedByBackground = false;
           musicWanted = true;
           const p = bgMusic.play();
           if (p && typeof p.then === "function") {
@@ -2391,6 +2397,13 @@
 
       function startMusic() {
         if (!bgMusic) return;
+        if (document.hidden || document.visibilityState === "hidden") {
+          pausedByBackground = true;
+          isPlaying = false;
+          syncAudioUI();
+          return;
+        }
+        pausedByBackground = false;
         musicWanted = true;
         if (currentVolume === 0) currentVolume = 0.55;
         bgMusic.volume = currentVolume;
@@ -2414,6 +2427,7 @@
       function toggleMusic() {
         if (isPlaying) {
           musicWanted = false;
+          pausedByBackground = false;
           bgMusic.pause();
           isPlaying = false;
           syncAudioUI();
@@ -2422,19 +2436,51 @@
         }
       }
 
+      function pauseForBackground() {
+        if (!bgMusic) return;
+        if (musicWanted || !bgMusic.paused) {
+          pausedByBackground = true;
+        }
+        try { bgMusic.pause(); } catch (e) {}
+        isPlaying = false;
+        syncAudioUI();
+      }
+
+      function resumeFromBackground() {
+        if (document.hidden || document.visibilityState === "hidden") return;
+        if (!pausedByBackground) return;
+        pausedByBackground = false;
+        if (musicWanted) startMusic();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden || document.visibilityState === "hidden") {
+          pauseForBackground();
+        } else {
+          resumeFromBackground();
+        }
+      });
+      window.addEventListener("pagehide", pauseForBackground);
+      window.addEventListener("beforeunload", pauseForBackground);
+      window.addEventListener("freeze", pauseForBackground);
+      window.addEventListener("blur", pauseForBackground);
+      window.addEventListener("focus", resumeFromBackground);
+      window.addEventListener("pageshow", resumeFromBackground);
+
       // If the phone's audio session interrupts the music (e.g. while the opening
-      // film plays), resume it — once started, the music should run continuously.
+      // film plays), resume it — once started, the music should run continuously
+      // while the page is visible, but never restart in the background.
       if (bgMusic) {
         bgMusic.addEventListener("pause", () => {
-          if (!musicWanted) return;
+          if (!musicWanted || isPageBackgrounded()) return;
           setTimeout(() => {
-            if (musicWanted && bgMusic.paused && !bgMusic.ended) startMusic();
+            if (musicWanted && !isPageBackgrounded() && bgMusic.paused && !bgMusic.ended) startMusic();
           }, 350);
         });
         // Belt-and-braces loop: if the track ever reaches the end without the
         // browser looping it, restart it from the top.
         bgMusic.addEventListener("ended", () => {
-          if (!musicWanted) return;
+          if (!musicWanted || isPageBackgrounded()) return;
           try { bgMusic.currentTime = 0; } catch (e) {}
           startMusic();
         });
@@ -2474,12 +2520,15 @@
         // guarantee that it is running once the invitation is revealed.
         if (musicHandedOff) return;
         musicHandedOff = true;
-        startMusic();
-        setTimeout(() => { if (musicWanted && bgMusic && bgMusic.paused && !bgMusic.ended) startMusic(); }, 400);
+        if (!isPageBackgrounded()) startMusic();
+        setTimeout(() => { if (musicWanted && !isPageBackgrounded() && bgMusic && bgMusic.paused && !bgMusic.ended) startMusic(); }, 400);
       }
       // Safety net: any later tap revives the music if it should be playing.
       window.addEventListener("pointerdown", () => {
-        if (musicWanted && bgMusic && bgMusic.paused && !bgMusic.ended && revealFinished) startMusic();
+        if (musicWanted && !document.hidden && bgMusic && bgMusic.paused && !bgMusic.ended && revealFinished) {
+          pausedByBackground = false;
+          startMusic();
+        }
       }, { passive: true });
       const skipVideoBtn = document.getElementById("skipVideoBtn");
       const videoFileInput = document.getElementById("videoFileInput");
@@ -3189,10 +3238,6 @@
         wrap.style.display = 'block';
       }
 
-      var rsvpNameInput = document.getElementById('guestName');
-      if (rsvpNameInput && !rsvpNameInput.value) {
-        rsvpNameInput.value = displayName;
-      }
     })();
   </script>
 
