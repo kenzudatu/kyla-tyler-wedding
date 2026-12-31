@@ -1,1 +1,100 @@
-{"cleanUrls":true,"headers":[{"headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}],"source":"/opening-v8.mp4"}]}
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/erika",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/kayla",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/ying",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/tyler-riner",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/tyler",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/casey",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/tim",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/matteo",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/jianna",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/maid-of-honor",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/maidofhonor",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/moh",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/bridesmaid",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/bridemaid",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/best-man",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/bestman",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/groomsman",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/ring-bearer",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/ringbearer",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/flower-girl",
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/flowergirl",
+      "destination": "/proposal.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/opening-v8.mp4",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
