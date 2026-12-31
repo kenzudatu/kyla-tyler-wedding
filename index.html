@@ -2321,6 +2321,15 @@
 
       // Opening Video Player (uses local opening.mp4 when hosted, or any .mp4 loaded via "Load Opening Video")
       const openingVideo = document.getElementById("openingVideo");
+      // The film is silent, but iOS only treats a video as silent when it is muted
+      // from JavaScript — the muted attribute alone lets the video seize the
+      // phone's audio session and cut the music. Mute it in code, for real.
+      if (openingVideo) {
+        openingVideo.muted = true;
+        openingVideo.volume = 0;
+        openingVideo.setAttribute("muted", "");
+        openingVideo.playsInline = true;
+      }
       const skipVideoBtn = document.getElementById("skipVideoBtn");
       const videoFileInput = document.getElementById("videoFileInput");
       let hasOpeningVideo = false;
@@ -2416,6 +2425,8 @@
         coverOpening = true;
         startMusic();
         if (hasOpeningVideo && openingVideo.getAttribute("src")) {
+          openingVideo.muted = true;
+          openingVideo.volume = 0;
           try { openingVideo.currentTime = 0; } catch (e) {}
           document.body.classList.add("video-reveal");
           coverGate.classList.add("playing-video");
