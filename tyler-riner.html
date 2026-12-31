@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="format-detection" content="telephone=no, address=no, date=no, email=no" />
+  <title>A Personal Note from Kyla &amp; Tyler | July 17, 2027</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #FAF7F4;
+      --ivory-soft: #F3EEE8;
+      --dusty-deep: #344A62;
+      --dusty-mid: #6E88A3;
+      --dusty-light: #DCE6F0;
+      --gold: #C5A059;
+      --gold-light: #DFC48C;
+      --ink: #243447;
+      --ink-muted: #5A6B7D;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-script: 'Alex Brush', cursive;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: #E8E3DC;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      background: radial-gradient(circle at top, #F1ECE6 0%, #E2DBD2 100%);
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      background: var(--dusty-deep);
+      box-shadow: 0 24px 70px rgba(26, 38, 52, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background: var(--dusty-deep);
+      }
+      .shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Corner Jasmine Sprigs */
+    .corner-sprig {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .corner-sprig.tl { top: 14px; left: 14px; }
+    .corner-sprig.tr { top: 14px; right: 14px; transform: scaleX(-1); }
+    .corner-sprig.bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+    .corner-sprig.br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
+
+    /* ============================================================
+       STAGE 1: SEALED ENVELOPE COVER
+       ============================================================ */
+    .seal-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background: radial-gradient(circle at top, #F1ECE6 0%, #E2DBD2 100%);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .seal-stage.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      .seal-stage {
+        background: var(--dusty-deep);
+      }
+    }
+
+    .seal-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #374E67 0%, #2F4359 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 28px;
+      text-align: center;
+      color: var(--ivory);
+    }
+    @media (max-width: 600px) {
+      .seal-card {
+        max-width: 100%;
+      }
+    }
+
+    .seal-frame-outer {
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(197, 160, 89, 0.52);
+      pointer-events: none;
+    }
+    .seal-frame-inner {
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      pointer-events: none;
+    }
+
+    .seal-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .seal-recipient {
+      font-family: var(--font-script);
+      font-size: clamp(38px, 11vw, 52px);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--ivory);
+      margin-bottom: 10px;
+      padding: 0 8px;
+    }
+
+    .seal-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      color: rgba(250, 247, 244, 0.78);
+      margin-bottom: 36px;
+    }
+
+    .wax-btn {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle at 32% 30%, #FFFFFF 0%, #FAF7F4 62%, #EAE2D7 100%);
+      box-shadow:
+        0 0 0 6px rgba(197, 160, 89, 0.16),
+        0 14px 36px rgba(12, 20, 30, 0.42);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: sealPulse 2.8s ease-in-out infinite;
+    }
+    .wax-btn::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      pointer-events: none;
+    }
+    .wax-btn:hover, .wax-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(197, 160, 89, 0.16), 0 14px 36px rgba(12, 20, 30, 0.42); }
+      50% { box-shadow: 0 0 0 13px rgba(197, 160, 89, 0.08), 0 16px 40px rgba(12, 20, 30, 0.48); }
+    }
+
+    .wax-monogram {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--dusty-deep);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wax-monogram .dot {
+      color: var(--gold);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .tap-label {
+      margin-top: 28px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(250, 247, 244, 0.85);
+      background: rgba(250, 247, 244, 0.08);
+      border: 1px solid rgba(197, 160, 89, 0.42);
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       STAGE 2: REVEALED ARCH PROPOSAL CARD
+       ============================================================ */
+    .reveal-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #374E67 0%, #2D4055 100%);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s;
+    }
+    .reveal-stage.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .arch-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px;
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      border-radius: 210px 210px 12px 12px;
+    }
+
+    .arch-card {
+      position: relative;
+      flex: 1;
+      background: var(--ivory);
+      border-radius: 202px 202px 8px 8px;
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      padding: 58px 26px 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 18px 46px rgba(15, 24, 34, 0.34);
+    }
+
+    .crest {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 4px 14px rgba(52, 74, 98, 0.08);
+    }
+    .crest span {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--dusty-deep);
+    }
+    .crest em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .dear-line {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .role-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      font-family: var(--font-script);
+      font-size: clamp(36px, 10vw, 48px);
+      font-weight: 400;
+      line-height: 1.12;
+      color: var(--dusty-deep);
+      margin-bottom: 18px;
+    }
+
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 140px;
+      margin: 0 auto 20px;
+    }
+    .gold-divider::before,
+    .gold-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(197, 160, 89, 0.6);
+    }
+    .gold-divider i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .personal-note {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      max-width: 340px;
+      margin: 0 auto 18px;
+    }
+
+    .signature {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--dusty-deep);
+      margin-bottom: 24px;
+    }
+    .signature strong {
+      display: block;
+      font-family: var(--font-script);
+      font-style: normal;
+      font-weight: 400;
+      font-size: 32px;
+      color: var(--dusty-deep);
+      margin-top: 2px;
+    }
+
+    .date-strip {
+      width: 100%;
+      border-top: 1px solid rgba(52, 74, 98, 0.14);
+      border-bottom: 1px solid rgba(52, 74, 98, 0.14);
+      padding: 13px 10px;
+      margin-bottom: 24px;
+    }
+    .date-strip .d-date {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--dusty-deep);
+    }
+    .date-strip .d-venue {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .cta-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .yes-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--dusty-deep);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(52, 74, 98, 0.24);
+      transition: transform 0.2s ease, background 0.25s ease;
+    }
+    .yes-btn:hover {
+      background: #2A3D52;
+    }
+    .yes-btn:active {
+      transform: scale(0.97);
+    }
+
+    .confirmed-badge {
+      display: none;
+      width: 100%;
+      max-width: 300px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      background: rgba(197, 160, 89, 0.11);
+      color: var(--dusty-deep);
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .confirmed-badge.show {
+      display: block;
+    }
+    .confirmed-badge .c-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--dusty-deep);
+    }
+    .confirmed-badge .c-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .site-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dusty-deep);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.7);
+      padding-bottom: 3px;
+    }
+
+    .footer-domain {
+      margin-top: 18px;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(250, 247, 244, 0.65);
+    }
+
+    /* Floating Music Dock matching main site */
+    .audio-dock {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(250, 247, 244, 0.92);
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      box-shadow: 0 8px 24px rgba(20, 32, 46, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .audio-dock.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .audio-dock button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--dusty-deep);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .audio-dock button:active {
+      background: rgba(52, 74, 98, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- STAGE 1: SEALED ENVELOPE -->
+  <div class="seal-stage" id="sealStage" role="dialog" aria-label="Open your personal note from Kyla and Tyler">
+    <div class="seal-card">
+      <div class="seal-frame-outer"></div>
+      <div class="seal-frame-inner"></div>
+
+      <!-- Delicate Jasmine Corner Sprigs -->
+      <svg class="corner-sprig tl" viewBox="0 0 64 64" fill="none" stroke="#DFC48C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 54 C10 34, 24 14, 52 8" />
+        <path d="M18 36 C12 30, 10 22, 16 18 C22 22, 22 30, 18 36 Z" />
+        <path d="M32 21 C28 14, 30 8, 37 8 C38 14, 36 18, 32 21 Z" />
+        <path d="M26 28 C33 27, 39 30, 38 35 C32 35, 28 33, 26 28 Z" />
+        <circle cx="15" cy="14" r="2.1" />
+        <circle cx="44" cy="13" r="1.7" />
+      </svg>
+      <svg class="corner-sprig tr" viewBox="0 0 64 64" fill="none" stroke="#DFC48C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 54 C10 34, 24 14, 52 8" />
+        <path d="M18 36 C12 30, 10 22, 16 18 C22 22, 22 30, 18 36 Z" />
+        <path d="M32 21 C28 14, 30 8, 37 8 C38 14, 36 18, 32 21 Z" />
+        <path d="M26 28 C33 27, 39 30, 38 35 C32 35, 28 33, 26 28 Z" />
+        <circle cx="15" cy="14" r="2.1" />
+        <circle cx="44" cy="13" r="1.7" />
+      </svg>
+      <svg class="corner-sprig bl" viewBox="0 0 64 64" fill="none" stroke="#DFC48C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 54 C10 34, 24 14, 52 8" />
+        <path d="M18 36 C12 30, 10 22, 16 18 C22 22, 22 30, 18 36 Z" />
+        <path d="M32 21 C28 14, 30 8, 37 8 C38 14, 36 18, 32 21 Z" />
+        <path d="M26 28 C33 27, 39 30, 38 35 C32 35, 28 33, 26 28 Z" />
+        <circle cx="15" cy="14" r="2.1" />
+        <circle cx="44" cy="13" r="1.7" />
+      </svg>
+      <svg class="corner-sprig br" viewBox="0 0 64 64" fill="none" stroke="#DFC48C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 54 C10 34, 24 14, 52 8" />
+        <path d="M18 36 C12 30, 10 22, 16 18 C22 22, 22 30, 18 36 Z" />
+        <path d="M32 21 C28 14, 30 8, 37 8 C38 14, 36 18, 32 21 Z" />
+        <path d="M26 28 C33 27, 39 30, 38 35 C32 35, 28 33, 26 28 Z" />
+        <circle cx="15" cy="14" r="2.1" />
+        <circle cx="44" cy="13" r="1.7" />
+      </svg>
+
+      <div class="seal-eyebrow">A Personal Note For</div>
+      <div class="seal-recipient" id="sealRecipient">Dearest Friend</div>
+      <div class="seal-sub" id="sealFrom">From Kyla &amp; Tyler</div>
+
+      <button type="button" class="wax-btn" id="openSealBtn" aria-label="Tap the seal to open">
+        <span class="wax-monogram">K<span class="dot">&middot;</span>T</span>
+      </button>
+
+      <button type="button" class="tap-label" id="openTapBtn">Tap the Seal to Open</button>
+    </div>
+  </div>
+
+  <!-- STAGE 2: REVEALED PROPOSAL CARD -->
+  <div class="shell">
+    <main class="reveal-stage" id="revealStage">
+      <div class="arch-wrap">
+        <article class="arch-card">
+          <div>
+            <div class="crest" aria-hidden="true"><span>K<em>&middot;</em>T</span></div>
+            <div class="dear-line" id="dearLine">Dearest Friend,</div>
+            <div class="role-eyebrow" id="roleEyebrow">Wedding Party</div>
+            <h1 class="question-title" id="questionTitle">Will you be my Bridesmaid?</h1>
+            <div class="gold-divider" aria-hidden="true"><i></i></div>
+            <p class="personal-note" id="personalNote"></p>
+            <div class="signature">
+              <span id="signClosing">With love,</span>
+              <strong id="signName">Kyla</strong>
+            </div>
+          </div>
+
+          <div style="width: 100%;">
+            <div class="date-strip">
+              <div class="d-date">Saturday, July 17, 2027 &middot; 4:30 PM</div>
+              <div class="d-venue">Rose Hill Estate &middot; Nashville, North Carolina</div>
+            </div>
+
+            <div class="cta-wrap">
+              <button type="button" class="yes-btn" id="yesBtn">Yes, I'd Love To!</button>
+              <div class="confirmed-badge" id="confirmedBadge" aria-live="polite">
+                <div class="c-title" id="confirmedTitle">Officially in the Wedding Party!</div>
+                <div class="c-sub" id="confirmedSub">We cannot wait to celebrate with you on July 17, 2027.</div>
+              </div>
+              <a class="site-link" href="/">View the Wedding Website</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="footer-domain">kt071727.rsvp</div>
+    </main>
+  </div>
+
+  <!-- Background Audio & Controls -->
+  <audio id="bgMusic" src="/music-v2.mp3" loop preload="none"></audio>
+  <div class="audio-dock" id="audioDock" aria-label="Music controls">
+    <button type="button" id="volDown" aria-label="Decrease volume">&minus;</button>
+    <button type="button" id="muteToggle" aria-label="Mute or unmute music">&#x1F50A;</button>
+    <button type="button" id="volUp" aria-label="Increase volume">+</button>
+  </div>
+
+  <script>
+    (function () {
+      const ROLE_PROFILES = {
+        moh: {
+          role: 'Maid of Honor',
+          question: 'Will you be my Maid of Honor?',
+          note: 'I cannot imagine walking down the aisle without you right by my side. Thank you for every laugh, every late-night talk, and every moment that brought us here. It would mean the world to have you stand beside me as my Maid of Honor.',
+          closing: 'With all my love,',
+          sender: 'Kyla',
+          envelopeFrom: 'From Kyla',
+          yesLabel: "Yes, I'd Love To!",
+          confirmedTitle: 'Officially My Maid of Honor!',
+          confirmedSub: 'I cannot wait to celebrate every moment with you on July 17, 2027.'
+        },
+        bridesmaid: {
+          role: 'Bridesmaid',
+          question: 'Will you be my Bridesmaid?',
+          note: 'Our wedding day would not be the same without you celebrating right beside me. Thank you for the friendship, joy, and love you bring into my life. I would be so honored to have you stand with me as my Bridesmaid.',
+          closing: 'With love,',
+          sender: 'Kyla',
+          envelopeFrom: 'From Kyla',
+          yesLabel: "Yes, I'd Love To!",
+          confirmedTitle: 'Officially My Bridesmaid!',
+          confirmedSub: 'I cannot wait to celebrate every moment with you on July 17, 2027.'
+        },
+        bestman: {
+          role: 'Best Man',
+          question: 'Will you be my Best Man?',
+          note: 'Through every chapter, you have been someone I can always count on. I cannot picture stepping up to the altar without you standing right there with me. It would be an honor to have you as my Best Man.',
+          closing: 'Gratefully,',
+          sender: 'Tyler',
+          envelopeFrom: 'From Tyler',
+          yesLabel: 'Count Me In!',
+          confirmedTitle: 'Officially Best Man!',
+          confirmedSub: 'Time to suit up. July 17, 2027 at Rose Hill Estate.'
+        },
+        groomsman: {
+          role: 'Groomsman',
+          question: 'Will you be my Groomsman?',
+          note: 'Standing at the altar means having my favorite people right beside me. Thank you for the brotherhood, the laughs, and always showing up. I would be honored to have you stand with me as a Groomsman.',
+          closing: 'Cheers,',
+          sender: 'Tyler',
+          envelopeFrom: 'From Tyler',
+          yesLabel: 'Count Me In!',
+          confirmedTitle: 'Officially a Groomsman!',
+          confirmedSub: 'Time to suit up. July 17, 2027 at Rose Hill Estate.'
+        },
+        ringbearer: {
+          role: 'Ring Bearer',
+          question: 'Will you be our Ring Bearer?',
+          note: 'We have a very important job on our big day, and we need someone brave, sharp, and full of smiles to carry the rings down the aisle. Will you help make our wedding day extra special as our Ring Bearer?',
+          closing: 'With love,',
+          sender: 'Kyla & Tyler',
+          envelopeFrom: 'From Kyla & Tyler',
+          yesLabel: 'Yes, I Will!',
+          confirmedTitle: 'Official Ring Security!',
+          confirmedSub: 'We are so excited to see you walk down the aisle on July 17, 2027.'
+        },
+        flowergirl: {
+          role: 'Flower Girl',
+          question: 'Will you be our Flower Girl?',
+          note: 'Every fairytale wedding needs someone sweet to scatter petals down the aisle and light up the whole room with her smile. Will you make our day magical as our Flower Girl?',
+          closing: 'With love,',
+          sender: 'Kyla & Tyler',
+          envelopeFrom: 'From Kyla & Tyler',
+          yesLabel: 'Yes, I Will!',
+          confirmedTitle: 'Officially Our Flower Girl!',
+          confirmedSub: 'We cannot wait to see you scatter petals on July 17, 2027.'
+        }
+      };
+
+      const ROUTE_MAP = {
+        'erika': { name: 'Erika Padilla', greeting: 'Dearest Erika,', profile: 'moh' },
+        'kayla': { name: 'Kayla Burr', greeting: 'Dearest Kayla,', profile: 'bridesmaid' },
+        'ying': { name: 'Ying Zheng', greeting: 'Dearest Ying,', profile: 'bridesmaid' },
+        'tyler-riner': { name: 'Tyler Riner', greeting: 'Tyler,', profile: 'bestman' },
+        'tyler': { name: 'Tyler Riner', greeting: 'Tyler,', profile: 'bestman' },
+        'casey': { name: 'Casey Cooper', greeting: 'Casey,', profile: 'groomsman' },
+        'tim': { name: 'Tim Conley', greeting: 'Tim,', profile: 'groomsman' },
+        'matteo': { name: 'Matteo Sales', greeting: 'Dear Matteo,', profile: 'ringbearer' },
+        'jianna': { name: 'Jianna Greys Nomil', greeting: 'Sweet Jianna Greys,', profile: 'flowergirl' },
+        'maid-of-honor': { name: 'Dearest Friend', greeting: 'Dearest Friend,', profile: 'moh' },
+        'maidofhonor': { name: 'Dearest Friend', greeting: 'Dearest Friend,', profile: 'moh' },
+        'moh': { name: 'Dearest Friend', greeting: 'Dearest Friend,', profile: 'moh' },
+        'bridesmaid': { name: 'Dearest Friend', greeting: 'Dearest Friend,', profile: 'bridesmaid' },
+        'bridemaid': { name: 'Dearest Friend', greeting: 'Dearest Friend,', profile: 'bridesmaid' },
+        'best-man': { name: 'My Friend', greeting: 'Brother,', profile: 'bestman' },
+        'bestman': { name: 'My Friend', greeting: 'Brother,', profile: 'bestman' },
+        'groomsman': { name: 'My Friend', greeting: 'Hey,', profile: 'groomsman' },
+        'ring-bearer': { name: 'Our Favorite Little Guy', greeting: 'Hey Buddy,', profile: 'ringbearer' },
+        'ringbearer': { name: 'Our Favorite Little Guy', greeting: 'Hey Buddy,', profile: 'ringbearer' },
+        'flower-girl': { name: 'Our Sweetest Girl', greeting: 'Sweetheart,', profile: 'flowergirl' },
+        'flowergirl': { name: 'Our Sweetest Girl', greeting: 'Sweetheart,', profile: 'flowergirl' }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      const slug = (params.get('route') || rawPath).toLowerCase();
+      const entry = ROUTE_MAP[slug] || ROUTE_MAP['bridesmaid'];
+      const profile = ROLE_PROFILES[entry.profile];
+
+      const customName = params.get('name');
+      const displayName = customName ? customName.trim() : entry.name;
+      const greetingLine = customName ? ('Dear ' + customName.trim() + ',') : entry.greeting;
+
+      document.title = profile.question + ' | Kyla & Tyler';
+      document.getElementById('sealRecipient').textContent = displayName;
+      document.getElementById('sealFrom').textContent = profile.envelopeFrom;
+      document.getElementById('dearLine').textContent = greetingLine;
+      document.getElementById('roleEyebrow').textContent = profile.role;
+      document.getElementById('questionTitle').textContent = profile.question;
+      document.getElementById('personalNote').textContent = profile.note;
+      document.getElementById('signClosing').textContent = profile.closing;
+      document.getElementById('signName').textContent = profile.sender;
+      document.getElementById('yesBtn').textContent = profile.yesLabel;
+      document.getElementById('confirmedTitle').textContent = profile.confirmedTitle;
+      document.getElementById('confirmedSub').textContent = profile.confirmedSub;
+
+      // Audio controls (matches main site: starts at 55%, 15% steps)
+      const audio = document.getElementById('bgMusic');
+      const audioDock = document.getElementById('audioDock');
+      const muteBtn = document.getElementById('muteToggle');
+      audio.volume = 0.55;
+
+      function syncMuteIcon() {
+        muteBtn.textContent = (audio.muted || audio.paused) ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      }
+
+      function openEnvelope() {
+        document.getElementById('sealStage').classList.add('opened');
+        document.getElementById('revealStage').classList.add('visible');
+        audioDock.classList.add('show');
+        audio.play().then(syncMuteIcon).catch(syncMuteIcon);
+      }
+
+      document.getElementById('openSealBtn').addEventListener('click', openEnvelope);
+      document.getElementById('openTapBtn').addEventListener('click', openEnvelope);
+
+      muteBtn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.muted = false;
+          audio.play().then(syncMuteIcon).catch(syncMuteIcon);
+        } else {
+          audio.muted = !audio.muted;
+          syncMuteIcon();
+        }
+      });
+      document.getElementById('volDown').addEventListener('click', function () {
+        audio.volume = Math.max(0, +(audio.volume - 0.15).toFixed(2));
+        if (audio.volume === 0) audio.muted = true;
+        syncMuteIcon();
+      });
+      document.getElementById('volUp').addEventListener('click', function () {
+        audio.muted = false;
+        audio.volume = Math.min(1, +(audio.volume + 0.15).toFixed(2));
+        if (audio.paused) audio.play().catch(function () {});
+        syncMuteIcon();
+      });
+
+      // Celebratory gold & ivory confetti
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#C5A059', '#DFC48C', '#FAF7F4', '#6E88A3', '#DCE6F0'];
+        const pieces = Array.from({ length: 78 }, function () {
+          return {
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.55,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -Math.random() * 11 - 4,
+            w: 5 + Math.random() * 6,
+            h: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1
+          };
+        });
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            p.rot += p.vrot;
+            if (frame > 55) p.alpha = Math.max(0, p.alpha - 0.02);
+            if (p.alpha > 0 && p.y < canvas.height + 20) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          });
+          frame++;
+          if (alive && frame < 150) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      document.getElementById('yesBtn').addEventListener('click', function () {
+        this.style.display = 'none';
+        document.getElementById('confirmedBadge').classList.add('show');
+        launchConfetti();
+      });
+    })();
+  </script>
+</body>
+</html>
