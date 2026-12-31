@@ -235,8 +235,8 @@
     /* ================= FLOATING AUDIO CONTROLS ================= */
     .audio-dock {
       position: fixed;
-      bottom: 16px;
-      right: max(14px, calc(50% - 198px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      right: max(14px, calc(50% - 214px));
       z-index: 70;
       display: flex;
       align-items: center;
@@ -247,7 +247,7 @@
       background: rgba(250, 247, 244, 0.92);
       box-shadow: 0 6px 20px rgba(36, 52, 71, 0.18);
       backdrop-filter: blur(8px);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.35s ease;
     }
 
     .audio-dock.playing {
@@ -258,6 +258,57 @@
     .audio-dock.dock-dim {
       opacity: 0.25;
       pointer-events: none;
+    }
+
+    /* Subtle idle scroll-down cue on main page */
+    .scroll-hint {
+      position: fixed;
+      bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translate(-50%, 8px);
+      z-index: 65;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      background: rgba(250, 247, 244, 0.92);
+      color: var(--dusty-deep);
+      font-family: var(--font-serif);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(36, 52, 71, 0.14);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scroll-hint.visible {
+      opacity: 0.92;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .scroll-hint svg {
+      color: var(--gold);
+      animation: scrollHintBob 2.1s ease-in-out infinite;
+    }
+    .scroll-hint .chev-1 { animation: chevPulse 1.8s ease-in-out infinite; }
+    .scroll-hint .chev-2 { animation: chevPulse 1.8s ease-in-out 0.35s infinite; }
+
+    @keyframes scrollHintBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    @keyframes chevPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
     }
 
     .audio-btn,
@@ -1689,6 +1740,15 @@
     <button id="volUpBtn" class="vol-btn" type="button" aria-label="Raise volume" title="Raise volume">+</button>
   </div>
 
+  <!-- Subtle Idle Scroll-Down Cue (appears after 3s on main page if guest hasn't scrolled) -->
+  <button id="scrollHint" class="scroll-hint" type="button" aria-label="Scroll down to view wedding details">
+    <span>Scroll Down</span>
+    <svg class="scroll-hint-chevrons" width="13" height="15" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline class="chev-1" points="6 7 12 13 18 7"></polyline>
+      <polyline class="chev-2" points="6 15 12 21 18 15"></polyline>
+    </svg>
+  </button>
+
   <!-- ================= MAIN MOBILE INVITATION ================= -->
   <main class="phone-shell">
 
@@ -2049,7 +2109,7 @@
       <h2 class="section-title">Kindly Reply</h2>
       <p class="editorial-copy" style="font-size: 16px; text-wrap: balance;">
         Nothing would delight us more than your company on this most auspicious&nbsp;day.<br />
-        Please respond by&nbsp;<strong style="white-space: nowrap;">May&nbsp;01,&nbsp;2027</strong>.
+        Please respond by&nbsp;<strong style="white-space: nowrap;">May&nbsp;1,&nbsp;2027</strong>.
       </p>
 
       <form id="rsvpForm" class="rsvp-form" novalidate>
@@ -2399,6 +2459,56 @@
 
       let revealFinished = false;
 
+      // Fade music dock while scrolling (dock-dim) + subtle idle scroll-down cue on main page
+      const scrollHint = document.getElementById("scrollHint");
+      let dockDimTimer = null;
+      let scrollHintTimer = null;
+      let scrollHintDismissed = false;
+
+      function dismissScrollHint() {
+        scrollHintDismissed = true;
+        if (scrollHintTimer) {
+          clearTimeout(scrollHintTimer);
+          scrollHintTimer = null;
+        }
+        if (scrollHint) scrollHint.classList.remove("visible");
+      }
+
+      function scheduleScrollHint() {
+        if (scrollHintDismissed || !scrollHint) return;
+        if (scrollHintTimer) clearTimeout(scrollHintTimer);
+        scrollHintTimer = setTimeout(() => {
+          if (!scrollHintDismissed && window.scrollY < 30) {
+            scrollHint.classList.add("visible");
+          }
+        }, 3000);
+      }
+
+      if (scrollHint) {
+        scrollHint.addEventListener("click", () => {
+          dismissScrollHint();
+          const welcomeSec = document.querySelector(".band-ivory");
+          if (welcomeSec) {
+            welcomeSec.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: "smooth" });
+          }
+        });
+      }
+
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 25 && !scrollHintDismissed) {
+          dismissScrollHint();
+        }
+        if (audioDock) {
+          audioDock.classList.add("dock-dim");
+          if (dockDimTimer) clearTimeout(dockDimTimer);
+          dockDimTimer = setTimeout(() => {
+            audioDock.classList.remove("dock-dim");
+          }, 700);
+        }
+      }, { passive: true });
+
       function finishCoverReveal() {
         if (revealFinished) return;
         revealFinished = true;
@@ -2408,6 +2518,7 @@
         coverGate.classList.add("opened");
         document.body.classList.add("invite-opened");
         setTimeout(() => triggerEntranceSparkles(), 80);
+        scheduleScrollHint();
       }
 
       // Fade cover-rest-img out ONLY after real decoded frames are advancing (zero start flash)
@@ -2531,7 +2642,7 @@
         entourageBtn.textContent = isOpen ? "Hide Entourage" : "View Entourage";
       });
 
-      // Live Countdown to July 17, 2027 4:00 PM EDT
+      // Live Countdown to July 17, 2027 4:30 PM EDT
       const targetDate = new Date("2027-07-17T16:30:00-04:00").getTime();
       const cdDays = document.getElementById("cdDays");
       const cdHours = document.getElementById("cdHours");
