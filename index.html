@@ -2211,7 +2211,7 @@
             bgMusic.src = fallbackMusicSrc;
           }
         }, { once: true });
-        bgMusic.src = "./music.mp3";
+        bgMusic.src = "./music-v2.mp3";
       }
       const audioToggle = document.getElementById("audioToggle");
       const iconSoundOff = document.getElementById("iconSoundOff");
@@ -2349,7 +2349,7 @@
 
       // On hosted http(s), point directly to ./opening.mp4 without waiting for iOS-blocked `canplay`
       if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-        openingVideo.src = "./opening-v4.mp4";
+        openingVideo.src = "./opening-v5.mp4";
         hasOpeningVideo = true;
         openingVideo.addEventListener("error", () => {
           hasOpeningVideo = false;
