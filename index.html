@@ -2317,14 +2317,24 @@
 
       // Opening Video Player (uses local opening.mp4 when hosted, or any .mp4 loaded via "Load Opening Video")
       const openingVideo = document.getElementById("openingVideo");
-      // The film is silent, but iOS only treats a video as silent when it is muted
-      // from JavaScript — the muted attribute alone lets the video seize the
-      // phone's audio session and cut the music. Mute it in code, for real.
+      // The opening film carries the first seconds of the song as its own audio
+      // track: iPhones cut a separate music player while a video plays, so the
+      // music starts inside the film itself, and the music player takes over at
+      // the film's exact position when the cover reveals.
       if (openingVideo) {
-        openingVideo.muted = true;
-        openingVideo.volume = 0;
-        openingVideo.setAttribute("muted", "");
+        openingVideo.muted = false;
+        openingVideo.volume = 1;
+        openingVideo.removeAttribute("muted");
         openingVideo.playsInline = true;
+      }
+      let musicHandedOff = false;
+      function handoffMusic() {
+        if (musicHandedOff) return;
+        musicHandedOff = true;
+        let pos = 0;
+        try { if (hasOpeningVideo && openingVideo.currentTime) pos = openingVideo.currentTime; } catch (e) {}
+        if (pos > 0.25 && bgMusic) { try { bgMusic.currentTime = pos; } catch (e) {} }
+        startMusic();
       }
       const skipVideoBtn = document.getElementById("skipVideoBtn");
       const videoFileInput = document.getElementById("videoFileInput");
@@ -2339,7 +2349,7 @@
 
       // On hosted http(s), point directly to ./opening.mp4 without waiting for iOS-blocked `canplay`
       if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-        openingVideo.src = "./opening-v3.mp4";
+        openingVideo.src = "./opening-v4.mp4";
         hasOpeningVideo = true;
         openingVideo.addEventListener("error", () => {
           hasOpeningVideo = false;
@@ -2356,6 +2366,7 @@
       function finishCoverReveal() {
         if (revealFinished) return;
         revealFinished = true;
+        handoffMusic();
         // Keep playing-video & video-started active so the final video frame stays frozen
         // while coverGate smoothly cross-fades to opacity:0 onto the identical live hero card
         coverGate.classList.add("opened");
@@ -2411,18 +2422,17 @@
         }
       }, { passive: true });
 
-      // Start the music the instant the seal is pressed (not after the click completes)
+      // Prime the film (with its music track) the instant the seal is pressed
       coverStage.addEventListener("pointerdown", () => {
-        startMusic();
+        if (openingVideo) { openingVideo.muted = false; openingVideo.volume = 1; }
       });
 
       coverStage.addEventListener("click", () => {
         if (coverOpening) return;
         coverOpening = true;
-        startMusic();
         if (hasOpeningVideo && openingVideo.getAttribute("src")) {
-          openingVideo.muted = true;
-          openingVideo.volume = 0;
+          openingVideo.muted = false;
+          openingVideo.volume = 1;
           try { openingVideo.currentTime = 0; } catch (e) {}
           document.body.classList.add("video-reveal");
           coverGate.classList.add("playing-video");
