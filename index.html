@@ -2067,12 +2067,11 @@
           <input id="guestName" class="form-input" type="text" placeholder="e.g., Kyla Davis, Tyler Davis" required />
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="guestEmail">Email for Reminders<span class="req-star">*</span></label>
-          <input id="guestEmail" class="form-input" type="email" placeholder="you@example.com" required />
-        </div>
-
         <div id="attendingDetails">
+          <div class="form-group">
+            <label class="form-label" for="guestEmail">Email for Reminders<span class="req-star">*</span></label>
+            <input id="guestEmail" class="form-input" type="email" placeholder="you@example.com" required />
+          </div>
           <div class="form-group">
             <label class="form-label" for="guestCountInput">Number in Your Party (Including Yourself)<span class="req-star">*</span></label>
             <div class="form-hint">Please include yourself in the total guest count.</div>
@@ -2614,19 +2613,19 @@
       rsvpForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = document.getElementById("guestName").value.trim();
-        const email = document.getElementById("guestEmail").value.trim();
+        const attending = rsvpForm.querySelector('input[name="attending"]:checked').value;
+        const isYes = attending === "Joyfully accepts";
+        const email = isYes ? document.getElementById("guestEmail").value.trim() : "";
         if (!name) {
           showToast("Please list the full name of the attendees");
           document.getElementById("guestName").focus();
           return;
         }
-        if (!email) {
+        if (isYes && !email) {
           showToast("Please provide your email for reminders");
           document.getElementById("guestEmail").focus();
           return;
         }
-        const attending = rsvpForm.querySelector('input[name="attending"]:checked').value;
-        const isYes = attending === "Joyfully accepts";
         const partySize = isYes ? Math.max(1, parseInt(guestCountInput.value, 10) || 1) : 0;
         const menuSelection = isYes ? rsvpForm.querySelector('input[name="menuSelection"]:checked').value : "N/A";
         const allergies = isYes ? document.getElementById("guestAllergies").value.trim() : "N/A";
@@ -2639,7 +2638,7 @@
 
         const notes = isYes
           ? `Email: ${email} | Menu: ${menuSelection} | Allergies: ${allergies}`
-          : `Email: ${email}`;
+          : "Regretfully declines";
 
         const entry = {
           name,
