@@ -1542,7 +1542,7 @@
       <div class="script-title" style="font-size: 42px; margin-bottom: 2px;">Rose Hill Estate</div>
       <div class="eyebrow" style="margin-bottom: 16px;">Nashville, North Carolina</div>
       <p class="editorial-copy">
-        Nestled in the quiet countryside of Nash County, Rose Hill Estate will host both our ceremony and evening reception. We recommend arriving thirty minutes early to settle in before the processional begins.
+        Nestled in the quiet countryside of Nash County, Rose Hill Estate will host both our ceremony and evening reception. We recommend arriving twenty minutes early to settle in before the processional begins.
       </p>
       <div class="location-oval">
         <div class="location-oval-inner">
@@ -1707,7 +1707,7 @@
       <div class="eyebrow" style="margin-bottom: 10px;">Getting There</div>
       <h2 class="section-title">Parking &amp; Arrival</h2>
       <p class="editorial-copy" style="margin-top: 10px;">
-        Complimentary on-site parking is available at Rose Hill Estate for all guests. Please plan to arrive 30 minutes early so you can park and stroll to the lakeside gazebo before the 4:30 PM ceremony.
+        Complimentary on-site parking is available at Rose Hill Estate for all guests. Please plan to arrive a few minutes early so you can park and stroll to the lakeside gazebo before the 4:30 PM ceremony.
       </p>
       <a class="pill-btn" href="https://maps.google.com/?q=3815+Rose+Hill+Ln+Nashville+NC+27856" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
     </section>
@@ -1905,6 +1905,16 @@
       const coverStage = document.getElementById("coverStage");
       const blueVeil = document.getElementById("blueVeil");
       const bgMusic = document.getElementById("bgMusic");
+      // On hosted http(s) (Vercel), automatically use ./music.mp3 in the deploy folder if present
+      if (bgMusic && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+        const fallbackMusicSrc = bgMusic.getAttribute("src");
+        bgMusic.addEventListener("error", () => {
+          if (fallbackMusicSrc && bgMusic.getAttribute("src") !== fallbackMusicSrc) {
+            bgMusic.src = fallbackMusicSrc;
+          }
+        }, { once: true });
+        bgMusic.src = "./music.mp3";
+      }
       const audioToggle = document.getElementById("audioToggle");
       const iconSoundOff = document.getElementById("iconSoundOff");
       const iconSoundOn = document.getElementById("iconSoundOn");
