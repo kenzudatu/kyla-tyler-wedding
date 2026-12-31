@@ -2344,6 +2344,23 @@
         openingVideo.playsInline = true;
       }
       let musicHandedOff = false;
+      let musicUnlocked = false;
+      function unlockMusic() {
+        // iOS only lets the music player start with sound if it was first
+        // played inside a real tap. Prime it silently during the seal tap
+        // (volume 0 + instant pause) so the handoff at the reveal — which
+        // fires seconds later, outside the tap — is allowed to play.
+        if (musicUnlocked || !bgMusic) return;
+        musicUnlocked = true;
+        try {
+          const v = bgMusic.volume;
+          bgMusic.volume = 0;
+          const pr = bgMusic.play();
+          bgMusic.pause();
+          bgMusic.volume = v;
+          if (pr && typeof pr.catch === "function") pr.catch(() => {});
+        } catch (e) {}
+      }
       function handoffMusic() {
         if (musicHandedOff) return;
         musicHandedOff = true;
@@ -2351,7 +2368,13 @@
         try { if (hasOpeningVideo && openingVideo.currentTime) pos = openingVideo.currentTime; } catch (e) {}
         if (pos > 0.25 && bgMusic) { try { bgMusic.currentTime = pos; } catch (e) {} }
         startMusic();
+        // If the browser still held the start back, try once more shortly.
+        setTimeout(() => { if (musicWanted && bgMusic && bgMusic.paused && !bgMusic.ended) startMusic(); }, 400);
       }
+      // Safety net: any later tap revives the music if it should be playing.
+      window.addEventListener("pointerdown", () => {
+        if (musicWanted && bgMusic && bgMusic.paused && !bgMusic.ended && revealFinished) startMusic();
+      }, { passive: true });
       const skipVideoBtn = document.getElementById("skipVideoBtn");
       const videoFileInput = document.getElementById("videoFileInput");
       let hasOpeningVideo = false;
@@ -2441,11 +2464,13 @@
       // Prime the film (with its music track) the instant the seal is pressed
       coverStage.addEventListener("pointerdown", () => {
         if (openingVideo) { openingVideo.muted = false; openingVideo.volume = 1; }
+        unlockMusic();
       });
 
       coverStage.addEventListener("click", () => {
         if (coverOpening) return;
         coverOpening = true;
+        unlockMusic();
         if (hasOpeningVideo && openingVideo.getAttribute("src")) {
           openingVideo.muted = false;
           openingVideo.volume = 1;
