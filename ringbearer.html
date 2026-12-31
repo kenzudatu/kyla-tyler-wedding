@@ -818,48 +818,153 @@
           const ctx = new AudioCtx();
           const now = ctx.currentTime;
 
-          const popOsc = ctx.createOscillator();
-          const popGain = ctx.createGain();
-          popOsc.type = 'sine';
-          popOsc.frequency.setValueAtTime(190, now);
-          popOsc.frequency.exponentialRampToValueAtTime(640, now + 0.055);
-          popGain.gain.setValueAtTime(0.001, now);
-          popGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
-          popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          popOsc.connect(popGain);
-          popGain.connect(ctx.destination);
-          popOsc.start(now);
-          popOsc.stop(now + 0.1);
+          // Shared white noise buffer (2.4s)
+          const bufLen = Math.floor(ctx.sampleRate * 2.4);
+          const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
 
-          const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
-          notes.forEach(function (freq, idx) {
-            const t = now + 0.07 + idx * 0.075;
-            const osc = ctx.createOscillator();
-            const overtone = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            overtone.type = 'sine';
-            osc.frequency.setValueAtTime(freq, t);
-            overtone.frequency.setValueAtTime(freq * 2, t);
-            const dur = idx === notes.length - 1 ? 1.15 : 0.65;
-            gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.15 : 0.11, t + 0.018);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+          // Open-air reverb impulse response for realistic sky fireworks
+          const irLen = Math.floor(ctx.sampleRate * 1.1);
+          const irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const chData = irBuf.getChannelData(ch);
+            for (let i = 0; i < irLen; i++) {
+              chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.6);
+            }
+          }
+          const reverb = ctx.createConvolver();
+          reverb.buffer = irBuf;
+          const wetGain = ctx.createGain();
+          wetGain.gain.setValueAtTime(0.45, now);
+          reverb.connect(wetGain);
+          wetGain.connect(ctx.destination);
 
-            const overGain = ctx.createGain();
-            overGain.gain.setValueAtTime(0.035, t);
-            overGain.gain.exponentialRampToValueAtTime(0.0005, t + dur * 0.7);
+          // === 1. CHAMPAGNE CORK POP (t = 0.00s) ===
+          // Hollow bottle-neck Helmholtz resonance pop
+          const cork = ctx.createOscillator();
+          const corkGain = ctx.createGain();
+          cork.type = 'sine';
+          cork.frequency.setValueAtTime(240, now);
+          cork.frequency.exponentialRampToValueAtTime(580, now + 0.022);
+          cork.frequency.exponentialRampToValueAtTime(290, now + 0.068);
+          corkGain.gain.setValueAtTime(0.001, now);
+          corkGain.gain.linearRampToValueAtTime(0.75, now + 0.004);
+          corkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          cork.connect(corkGain);
+          corkGain.connect(ctx.destination);
+          cork.start(now);
+          cork.stop(now + 0.095);
 
-            osc.connect(gain);
-            overtone.connect(overGain);
-            overGain.connect(gain);
-            gain.connect(ctx.destination);
+          // Cork release air puff
+          const puff = ctx.createBufferSource();
+          puff.buffer = noiseBuf;
+          const puffF = ctx.createBiquadFilter();
+          puffF.type = 'bandpass';
+          puffF.frequency.setValueAtTime(1100, now);
+          puffF.Q.setValueAtTime(1.4, now);
+          const puffG = ctx.createGain();
+          puffG.gain.setValueAtTime(0.001, now);
+          puffG.gain.linearRampToValueAtTime(0.45, now + 0.005);
+          puffG.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          puff.connect(puffF);
+          puffF.connect(puffG);
+          puffG.connect(ctx.destination);
+          puff.start(now, 0, 0.08);
 
-            osc.start(t);
-            overtone.start(t);
-            osc.stop(t + dur + 0.05);
-            overtone.stop(t + dur + 0.05);
-          });
+          // Effervescent champagne fizzle (0.03s - 0.55s)
+          const fizz = ctx.createBufferSource();
+          fizz.buffer = noiseBuf;
+          const fizzF = ctx.createBiquadFilter();
+          fizzF.type = 'highpass';
+          fizzF.frequency.setValueAtTime(5200, now + 0.03);
+          const fizzG = ctx.createGain();
+          fizzG.gain.setValueAtTime(0.001, now + 0.03);
+          fizzG.gain.linearRampToValueAtTime(0.16, now + 0.08);
+          fizzG.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          fizz.connect(fizzF);
+          fizzF.connect(fizzG);
+          fizzG.connect(ctx.destination);
+          fizz.start(now + 0.03, 0.2, 0.55);
+
+          // === 2. CELEBRATION FIREWORKS (whistle -> sky boom -> crackle) ===
+          function launchFirework(tBoom, scale, withWhistle) {
+            if (withWhistle) {
+              const wt = Math.max(now + 0.08, tBoom - 0.26);
+              const wOsc = ctx.createOscillator();
+              const wGain = ctx.createGain();
+              wOsc.type = 'sine';
+              wOsc.frequency.setValueAtTime(780, wt);
+              wOsc.frequency.exponentialRampToValueAtTime(2350, tBoom - 0.03);
+              wGain.gain.setValueAtTime(0.0005, wt);
+              wGain.gain.linearRampToValueAtTime(0.045 * scale, wt + 0.08);
+              wGain.gain.exponentialRampToValueAtTime(0.0005, tBoom - 0.01);
+              wOsc.connect(wGain);
+              wGain.connect(reverb);
+              wGain.connect(ctx.destination);
+              wOsc.start(wt);
+              wOsc.stop(tBoom);
+            }
+
+            // Deep sky shell boom (sub-bass thump + low-passed explosion noise)
+            const sub = ctx.createOscillator();
+            const subG = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(108, tBoom);
+            sub.frequency.exponentialRampToValueAtTime(34, tBoom + 0.22);
+            subG.gain.setValueAtTime(0.001, tBoom);
+            subG.gain.linearRampToValueAtTime(0.45 * scale, tBoom + 0.01);
+            subG.gain.exponentialRampToValueAtTime(0.001, tBoom + 0.34);
+            sub.connect(subG);
+            subG.connect(ctx.destination);
+            subG.connect(reverb);
+            sub.start(tBoom);
+            sub.stop(tBoom + 0.36);
+
+            const blast = ctx.createBufferSource();
+            blast.buffer = noiseBuf;
+            const bFilt = ctx.createBiquadFilter();
+            bFilt.type = 'lowpass';
+            bFilt.frequency.setValueAtTime(1400, tBoom);
+            bFilt.frequency.exponentialRampToValueAtTime(240, tBoom + 0.42);
+            const bGain = ctx.createGain();
+            bGain.gain.setValueAtTime(0.001, tBoom);
+            bGain.gain.linearRampToValueAtTime(0.42 * scale, tBoom + 0.012);
+            bGain.gain.exponentialRampToValueAtTime(0.001, tBoom + 0.48);
+            blast.connect(bFilt);
+            bFilt.connect(bGain);
+            bGain.connect(ctx.destination);
+            bGain.connect(reverb);
+            blast.start(tBoom, 0.4, 0.52);
+
+            // Sparkling firework crackle shower
+            const crackleCount = Math.round(18 * scale);
+            for (let i = 0; i < crackleCount; i++) {
+              const dt = 0.08 + Math.pow(i / crackleCount, 1.3) * 0.85 + Math.random() * 0.05;
+              const ct = tBoom + dt;
+              const cSrc = ctx.createBufferSource();
+              cSrc.buffer = noiseBuf;
+              const cFilt = ctx.createBiquadFilter();
+              cFilt.type = 'bandpass';
+              cFilt.frequency.setValueAtTime(3200 + Math.random() * 4400, ct);
+              cFilt.Q.setValueAtTime(2.6, ct);
+              const cG = ctx.createGain();
+              const fade = Math.max(0.15, 1 - i / (crackleCount + 2));
+              const dur = 0.01 + Math.random() * 0.016;
+              cG.gain.setValueAtTime(0.001, ct);
+              cG.gain.linearRampToValueAtTime((0.14 + Math.random() * 0.14) * fade * scale, ct + 0.002);
+              cG.gain.exponentialRampToValueAtTime(0.001, ct + dur);
+              cSrc.connect(cFilt);
+              cFilt.connect(cG);
+              cG.connect(ctx.destination);
+              cG.connect(reverb);
+              cSrc.start(ct, Math.random() * 1.2, dur + 0.01);
+            }
+          }
+
+          // Two staggered fireworks right after the champagne pop
+          launchFirework(now + 0.42, 1.0, true);
+          launchFirework(now + 0.86, 0.78, false);
         } catch (e) {}
       }
 
