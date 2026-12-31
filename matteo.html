@@ -594,6 +594,20 @@
       100% { transform: translate(-50%, -50%) scale(11); opacity: 0; }
     }
 
+  
+    .mail-note {
+      display: none;
+      margin-top: 2px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink-muted);
+      animation: ctaFloatIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+    }
+    .mail-note.show {
+      display: block;
+    }
+
   </style>
 </head>
 <body>
@@ -658,12 +672,12 @@
                 <div class="c-title" id="confirmedTitle">Officially My Maid of Honor!</div>
                 <div class="c-sub" id="confirmedSub">I cannot wait to celebrate every moment with you on July 17, 2027.</div>
               </div>
-              <a class="invite-cta" id="inviteCta" href="/">Open Our Wedding Invitation &rarr;</a>
+              <div class="mail-note" id="mailNote">Keep on the lookout for the formal invitation in the mail.</div>
             </div>
           </div>
         </article>
       </div>
-      <div class="footer-domain">kt071727.rsvp</div>
+      <div class="footer-domain">Kyla &amp; Tyler &middot; July 17, 2027</div>
     </main>
   </div>
 
@@ -996,11 +1010,11 @@
         spawnGoldRing(this);
         this.style.display = 'none';
         document.getElementById('confirmedBadge').classList.add('show');
-        document.getElementById('inviteCta').classList.add('show');
+        document.getElementById('mailNote').classList.add('show');
         playAcceptSound();
         launchConfetti();
         setTimeout(function () {
-          document.getElementById('inviteCta').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          document.getElementById('confirmedBadge').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 220);
       });
     })();
