@@ -754,7 +754,7 @@
 
       const ROUTE_MAP = {
         'erika': { name: 'Erika Padilla', greeting: 'Dearest Erika,', profile: 'moh' },
-        'kayla': { name: 'Kayla Burr', greeting: 'Dearest Kayla,', profile: 'bridesmaid' },
+        'kayla': { name: 'Kayla Burr', greeting: 'Dearest Kayla,', profile: 'bridesmaid', note: 'From the first time we met, you’ve made me feel like family, and I’d love for you to stand next to me on the wedding day.' },
         'ying': { name: 'Ying Zheng', greeting: 'Dearest Ying,', profile: 'bridesmaid' },
         'rissa': { name: 'Rissa Joyce Fabia', greeting: 'Dearest Rissa,', profile: 'bridesmaid' },
         'tyler-riner': { name: 'Tyler Riner', greeting: 'Tyler,', profile: 'bestman' },
@@ -793,7 +793,7 @@
       document.getElementById('dearLine').textContent = greetingLine;
       document.getElementById('roleEyebrow').textContent = profile.role;
       document.getElementById('questionTitle').textContent = profile.question;
-      document.getElementById('personalNote').textContent = profile.note;
+      document.getElementById('personalNote').textContent = entry.note || profile.note;
       document.getElementById('signClosing').textContent = profile.closing;
       document.getElementById('signName').textContent = profile.sender;
       document.getElementById('yesBtn').textContent = profile.yesLabel;
