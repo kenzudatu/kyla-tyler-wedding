@@ -611,39 +611,6 @@
   </style>
 </head>
 <body>
-<div id="ktGate" style="position:fixed;inset:0;z-index:2147483647;background:#FAF7F4;display:flex;align-items:center;justify-content:center;font-family:Georgia,'Times New Roman',serif;">
-  <div style="text-align:center;max-width:400px;width:100%;padding:40px 28px;box-sizing:border-box;color:#2E4057;">
-    <div style="font-size:40px;letter-spacing:6px;color:#B08D3C;">K&middot;T</div>
-    <h1 style="font-weight:normal;font-size:26px;margin:16px 0 4px;">Kyla &amp; Tyler</h1>
-    <div style="letter-spacing:3px;font-size:12px;color:#7A8CA3;text-transform:uppercase;">July 17, 2027</div>
-    <p style="font-style:italic;color:#5A6B82;margin:24px 0 14px;">This site is private for now.<br>Please enter the password to continue.</p>
-    <input id="ktGatePw" type="password" placeholder="Password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid #C9BFA9;border-radius:8px;background:#fff;color:#2E4057;text-align:center;">
-    <button id="ktGateBtn" style="margin-top:12px;width:100%;padding:12px 14px;font-size:15px;letter-spacing:2px;background:#2E4057;color:#FAF7F4;border:none;border-radius:8px;cursor:pointer;">ENTER</button>
-    <div id="ktGateErr" style="color:#A33B3B;font-size:13px;margin-top:10px;min-height:16px;"></div>
-  </div>
-</div>
-<script>
-(function(){
-  var HASH = "13ba88617bf5e52a669dcd6101d916035641ed688a3ff11a55a586aa7b50e4af";
-  var gate = document.getElementById('ktGate');
-  function unlock(){ try{ sessionStorage.setItem('ktGateOk', HASH); }catch(e){} if(gate){ gate.style.display='none'; } document.documentElement.style.overflow=''; document.body.style.overflow=''; }
-  var ok = false;
-  try{ ok = sessionStorage.getItem('ktGateOk') === HASH; }catch(e){}
-  if(ok){ gate.style.display='none'; return; }
-  document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
-  async function check(){
-    var v = document.getElementById('ktGatePw').value || '';
-    try{
-      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
-      var hex = Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-      if(hex === HASH){ unlock(); } else { document.getElementById('ktGateErr').textContent = 'Incorrect password. Please try again.'; }
-    }catch(e){ document.getElementById('ktGateErr').textContent = 'Something went wrong. Please try again.'; }
-  }
-  document.getElementById('ktGateBtn').addEventListener('click', check);
-  document.getElementById('ktGatePw').addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ check(); } });
-})();
-</script>
-
   <canvas id="confettiCanvas"></canvas>
 
   <!-- STAGE 1: SEALED ENVELOPE -->
